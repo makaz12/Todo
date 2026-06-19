@@ -105,6 +105,30 @@ body {
   word-break: break-word;
 }
 
+.text.completed {
+  color: #747067;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.complete-button {
+  padding: 6px 10px;
+  background-color: transparent;
+  border: 1px solid #2e2e2e;
+  color: #8d7a50;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.complete-button:hover {
+  background-color: #242015;
+  border-color: #8d7a50;
+  color: #d8bd78;
+}
+
 .delete-button {
   padding: 6px 10px;
   background-color: transparent;

@@ -1,13 +1,45 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './index.css'
+
+const DEFAULT_TASKS = [
+  { text: "Skills Project", completed: false },
+  { text: "Play Basketball", completed: false },
+  { text: "Read Hunger Games", completed: false },
+];
+
+const STORAGE_KEY = "todo-tasks";
+
+const normalizeTasks = (tasks) => {
+  if (!Array.isArray(tasks)) {
+    return DEFAULT_TASKS;
+  }
+
+  return tasks.map((task) => {
+    if (typeof task === "string") {
+      return { text: task, completed: false };
+    }
+
+    return {
+      text: task.text,
+      completed: Boolean(task.completed),
+    };
+  });
+};
 
 const ToDoList = () => {
   const [newTask, setNewTask] = useState("");
-  const [tasks, setTasks] = useState([
-    "Skills Project",
-    "Play Basketball",
-    "Read Hunger Games",
-  ]);
+  const [tasks, setTasks] = useState(() => {
+    try {
+      const savedTasks = localStorage.getItem(STORAGE_KEY);
+      return savedTasks ? normalizeTasks(JSON.parse(savedTasks)) : DEFAULT_TASKS;
+    } catch {
+      return DEFAULT_TASKS;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }, [tasks]);
 
   const handleInputChange = (e) => {
       setNewTask(e.target.value);
@@ -15,9 +47,15 @@ const ToDoList = () => {
 
   const handleAddTask = () => {
     if(newTask.trim() !== ""){
-      setTasks(t => [...t, newTask])
+      setTasks(t => [...t, { text: newTask, completed: false }])
       setNewTask("")
     }
+  }
+
+  const handleCompleteTask = (index) => {
+    setTasks(tasks.map((task, i) => (
+      i === index ? { ...task, completed: true } : task
+    )));
   }
 
   const handleDeleteTask = (index) => {
@@ -62,11 +100,18 @@ const ToDoList = () => {
           {
             tasks.map((task, i) => (
               <li key={i} >
-                <span className="text">{task}</span>
+                <span className={`text ${task.completed ? "completed" : ""}`}>
+                  {task.text}
+                </span>
+                <button
+                onClick={() => handleCompleteTask(i)}
+                className="complete-button">
+                  Done
+                </button>
                 <button
                 onClick={() => handleDeleteTask(i)}
                 className="delete-button">
-                  X
+                  Delete
                 </button>
                 <button
                 onClick={() => moveTaskUp(i)}
